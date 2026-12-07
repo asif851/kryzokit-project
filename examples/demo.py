@@ -17,15 +17,24 @@ df = kp.drop_duplicates(df)
 df = df.drop(columns="customer_id")          # an ID is not useful for prediction
 print("After cleaning:", df.shape, "\n")
 
-# 3. One line: split + fill + scale + encode
-X_train, X_test, y_train, y_test, prep = kp.prepare_data(df, "purchased", stratify=True)
+# 3. A health check, with tips on what to do next
+print(kp.data_report(df, "purchased"), "\n")
+
+# 4. One line: split + fill + scale + encode (+ balance the training rows)
+X_train, X_test, y_train, y_test, prep = kp.prepare_data(
+    df, "purchased", stratify=True, fill="knn", scale="robust", balance="smote")
 print("X_train:", X_train.shape, " X_test:", X_test.shape)
+print("Class balance in training data:\n", kp.class_balance(y_train), "\n")
 print("Features:", prep.feature_names_, "\n")
 print(X_train.head(3).round(2), "\n")
 
-# 4. New data later? Same preparation, using what was learned from the training rows
+# 5. New data later? Same preparation, using what was learned from the training rows
 new_customer = df.drop(columns="purchased").iloc[[0]]
-print("New customer ready for the model:\n", prep.transform(new_customer).round(2))
+print("New customer ready for the model:\n", prep.transform(new_customer).round(2), "\n")
 
-# 5. A look at the missing values
-kp.plot_missing(kp.sample_data())
+# 6. Single steps, to explore
+raw = kp.sample_data()
+filled = kp.fill_missing(raw, "median", group_by="Gender")      # 15 strategies: "knn", "regression", ...
+kp.plot_missing_map(raw)
+kp.plot_before_after(raw, kp.scale(filled, "power"), "Annual Income ($)")
+kp.plot_balance(y_train)

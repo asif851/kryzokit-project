@@ -1,29 +1,30 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "kryzokit"                 # CHECK on pypi.org that this name is free; change if taken
-version = "0.1.0"
-description = "Data preprocessing made easy: clean, scale, encode and split in a few lines"
+version = "0.2.0"
+description = "Data preprocessing made easy: clean, fill missing values, scale, encode, split and balance in a few lines"
 readme = "README.md"
 requires-python = ">=3.9"
-license = "MIT"
-license-files = ["LICENSE"]
-authors = [{ name = "Kryzotech", email = "kryzotech@gmail.com" }]
-keywords = ["preprocessing", "pandas", "machine-learning", "data-cleaning", "education"]
+license = { text = "MIT" }
+authors = [{ name = "Kryzotech", email = "you@example.com" }]
+keywords = ["preprocessing", "pandas", "machine-learning", "data-cleaning", "missing-values", "smote", "imbalanced-data", "education"]
 dependencies = ["pandas>=1.5", "numpy>=1.23", "matplotlib>=3.5"]
 classifiers = [
     "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
     "Intended Audience :: Education",
     "Topic :: Scientific/Engineering",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "build", "twine"]
+dev = ["pytest", "build", "twine", "scikit-learn"]
+sklearn = ["scikit-learn"]
 
 [project.urls]
-Homepage = "https://github.com/asif851/kryzokit-project"
+Homepage = "https://github.com/YOUR_USERNAME/kryzokit"
 
 [tool.setuptools.packages.find]
 include = ["kryzokit*"]

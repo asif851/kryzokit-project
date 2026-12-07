@@ -1,5 +1,53 @@
 """Small helpers shared by the other modules (not part of the public API)."""
+import inspect
+
+import pandas as pd
 from pandas.api.types import is_bool_dtype, is_datetime64_any_dtype, is_numeric_dtype
+
+try:  # scikit-learn is optional: with it installed, our classes are real scikit-learn estimators
+    from sklearn.base import BaseEstimator as _Estimator
+    from sklearn.base import TransformerMixin as _Transformer
+except ImportError:  # pragma: no cover - exercised only where scikit-learn is missing
+    class _Estimator:
+        pass
+
+    class _Transformer:
+        pass
+
+
+class ParamsMixin(_Estimator):
+    """get_params / set_params, so that scikit-learn tools (clone, Pipeline, GridSearchCV) work.
+
+    Rule used by all our classes: __init__ only checks and stores its arguments, unchanged."""
+
+    @classmethod
+    def _param_names(cls):
+        parameters = inspect.signature(cls.__init__).parameters.values()
+        return [p.name for p in parameters if p.name != "self" and p.kind != p.VAR_KEYWORD]
+
+    def get_params(self, deep=True):
+        """The settings this object was created with, as a dict."""
+        return {name: getattr(self, name) for name in self._param_names()}
+
+    def set_params(self, **params):
+        """Change settings (they are checked again). Returns self."""
+        valid = self._param_names()
+        for name in params:
+            if name not in valid:
+                raise ValueError(f"Invalid setting {name!r} for {type(self).__name__}. Valid settings: {valid}")
+        self.__init__(**{**self.get_params(), **params})
+        return self
+
+
+class TransformerBase(_Transformer, ParamsMixin):
+    """Base of Preprocessor, Imputer and Scaler."""
+
+
+def check_frame(df, who):
+    """These tools work on pandas tables: say so clearly if something else arrives."""
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError(f"{who} works on a pandas DataFrame (it needs column names), not on {type(df).__name__}. "
+                        f"Convert first: pd.DataFrame(data, columns=[...])")
 
 
 def numeric_columns(df):
